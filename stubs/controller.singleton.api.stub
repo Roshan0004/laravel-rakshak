@@ -2,10 +2,11 @@
 
 namespace {{ namespace }};
 
-use {{ rootNamespace }}Http\Controllers\Controller;
+use Exception;
+use {{ rootNamespace }}Http\Controllers\ApiController;
 use Illuminate\Http\Request;
 
-class {{ class }} extends Controller
+class {{ class }} extends ApiController
 {
     /**
      * Store the newly created resource in storage.
@@ -20,7 +21,11 @@ class {{ class }} extends Controller
      */
     public function show()
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**
@@ -28,7 +33,11 @@ class {{ class }} extends Controller
      */
     public function update(Request $request)
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**

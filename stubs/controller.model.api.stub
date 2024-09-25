@@ -2,18 +2,23 @@
 
 namespace {{ namespace }};
 
+use Exception;
 use {{ namespacedModel }};
-use {{ rootNamespace }}Http\Controllers\Controller;
+use {{ rootNamespace }}Http\Controllers\ApiController;
 use {{ namespacedRequests }}
 
-class {{ class }} extends Controller
+class {{ class }} extends ApiController
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**
@@ -21,7 +26,11 @@ class {{ class }} extends Controller
      */
     public function store({{ storeRequest }} $request)
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**
@@ -29,7 +38,11 @@ class {{ class }} extends Controller
      */
     public function show({{ model }} ${{ modelVariable }})
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**
@@ -37,7 +50,11 @@ class {{ class }} extends Controller
      */
     public function update({{ updateRequest }} $request, {{ model }} ${{ modelVariable }})
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 
     /**
@@ -45,6 +62,10 @@ class {{ class }} extends Controller
      */
     public function destroy({{ model }} ${{ modelVariable }})
     {
-        //
+        try {
+
+        } catch (Exception $e) {
+            return $this->internalErrorResponse($e);
+        }
     }
 }
