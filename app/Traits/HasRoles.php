@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\ModelHasRole;
+use App\Models\Role;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+
+trait HasRoles {
+
+    /**
+     * A model may have multiple roles.
+     */
+    public function roles(): MorphToMany
+    {
+        /** @var \Illuminate\Database\Eloquent\Model $this */
+        return $this->morphToMany(Role::class, 'model', 'model_has_roles', 'model_id', 'role_id')
+            ->using(ModelHasRole::class)
+            ->withTimestamps();
+    }
+}

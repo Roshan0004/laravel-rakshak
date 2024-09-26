@@ -9,4 +9,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Role extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /**
+     * Role cna be morphed by many models.
+     */
+    public function models()
+    {
+        return $this->morphedByMany('model', 'model', 'model_has_role', 'role_id', 'model_id')
+            ->using(ModelHasRole::class)
+            ->withTimestamps();
+    }
 }
