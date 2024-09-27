@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Resources\Api\V1\Modules\ModuleListResource;
+use App\Models\Module;
+use App\QueryFilters\ModuleFilter;
+use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
 
 class ModuleController extends ApiController
 {
+    use Paginatable;
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, ModuleFilter $filter)
     {
         try {
+            $modules = $this->applyDynamicPagination(Module::filter($filter), $request, false);
 
+            if ($modules->isEmpty()) {
+                return $this->notFoundResponse();
+            }
+
+            return $this->paginatedDataResponse($modules, ModuleListResource::class);
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

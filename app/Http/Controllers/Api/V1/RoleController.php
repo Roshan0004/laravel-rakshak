@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Resources\Api\V1\Roles\RoleListResource;
+use App\Models\Role;
+use App\QueryFilters\RoleFilter;
+use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
 
 class RoleController extends ApiController
 {
+    use Paginatable;
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, RoleFilter $filter)
     {
         try {
+            $roles = $this->applyDynamicPagination(Role::filter($filter), $request, false);
 
+            if ($roles->isEmpty()) {
+                return $this->notFoundResponse();
+            }
+
+            return $this->paginatedDataResponse($roles, RoleListResource::class);
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Resources\Api\V1\Actions\ActionListResource;
+use App\Models\Action;
+use App\QueryFilters\ActionFilter;
+use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
 
 class ActionController extends ApiController
 {
+    use Paginatable;
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, ActionFilter $filter)
     {
         try {
+            $actions = $this->applyDynamicPagination(Action::filter($filter), $request, false);
 
+            if ($actions->isEmpty()) {
+                return $this->notFoundResponse();
+            }
+
+            return $this->paginatedDataResponse($actions, ActionListResource::class);
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }
@@ -35,10 +47,10 @@ class ActionController extends ApiController
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Action $action)
     {
         try {
-
+            
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

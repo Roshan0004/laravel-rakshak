@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Resources\Api\V1\Users\UserListResource;
+use App\Models\User;
+use App\QueryFilters\UserFilter;
+use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
 
 class UserController extends ApiController
 {
+    use Paginatable;
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, UserFilter $filter)
     {
         try {
-            
+            $users = $this->applyDynamicPagination(User::filter($filter), $request, false);
+
+            if ($users->isEmpty()) {
+                return $this->notFoundResponse();
+            }
+
+            return $this->paginatedDataResponse($users, UserListResource::class);
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

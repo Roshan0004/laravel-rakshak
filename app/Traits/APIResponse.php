@@ -59,9 +59,14 @@ trait APIResponse {
         ], $headers);
     }
 
-    public function paginatedDataResponse($data, $headers = []) 
+    public function paginatedDataResponse($data, ?string $resource = null, $headers = []) 
     {
         $pagination = $this->generatePagination($data);
+
+        // If a resource class is provided, transform the data using the resource
+        if ($resource) {
+            $data = $resource::collection($data);
+        }
 
         return $this->setStatusCode(200)->apiResponse([
             'code' => 200,
