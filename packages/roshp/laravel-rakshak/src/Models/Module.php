@@ -10,4 +10,8 @@ use Kblais\QueryFilter\Filterable;
 class Module extends Model
 {
     use HasFactory, SoftDeletes, Filterable;
+    
+    protected $guarded = ['id'];
+
+    protected $guard_name = 'web';
 }

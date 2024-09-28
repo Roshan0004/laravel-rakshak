@@ -11,6 +11,8 @@ class ModelHasRole extends MorphPivot
 
     protected $table = 'model_has_roles';
 
-    // Define the fillable attributes if necessary
-    protected $fillable = ['role_id', 'model_type', 'model_id'];
+    
+    protected $guarded = ['id'];
+
+    protected $guard_name = 'web';
 }

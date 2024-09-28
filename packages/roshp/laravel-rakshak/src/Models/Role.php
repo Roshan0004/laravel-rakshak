@@ -11,6 +11,10 @@ class Role extends Model
 {
     use HasFactory, SoftDeletes, Filterable;
 
+    protected $guarded = ['id'];
+
+    protected $guard_name = 'web';
+
     /**
      * Role cna be morphed by many models.
      */
