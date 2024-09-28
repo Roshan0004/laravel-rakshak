@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
 use App\Http\Resources\Api\V1\Roles\RoleListResource;
-use App\Models\Role;
 use App\QueryFilters\RoleFilter;
 use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
+use Roshp\LaravelRakshak\Models\Role;
 
 class RoleController extends ApiController
 {

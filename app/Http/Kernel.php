@@ -63,5 +63,9 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+
+        // Rakshak Middleware.
+        'role' => \Roshp\LaravelRakshak\Http\Middleware\RoleMiddleware::class,
+        'permission' => \Roshp\LaravelRakshak\Http\Middleware\PermissioMiddleware::class,
     ];
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Traits;
+namespace Roshp\LaravelRakshak\Traits;
 
-use App\Models\ModelHasRole;
-use App\Models\Role;
+use Roshp\LaravelRakshak\Models\ModelHasRole;
+use Roshp\LaravelRakshak\Models\Role;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 trait HasRoles {

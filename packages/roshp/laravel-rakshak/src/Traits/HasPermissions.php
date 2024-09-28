@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Traits;
+namespace Roshp\LaravelRakshak\Traits;
 
-use App\Models\Permission;
+use Roshp\LaravelRakshak\Models\Permission;
 
 trait HasPermissions {
     public function permissions()
