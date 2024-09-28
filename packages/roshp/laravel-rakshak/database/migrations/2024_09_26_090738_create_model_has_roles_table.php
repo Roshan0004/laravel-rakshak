@@ -15,7 +15,10 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('role_id')->index();
             $table->morphs('model');
-            $table->timestamps();
+            $table->timestamp('valid_from')->nullable();
+            $table->timestamp('valid_till')->nullable();
+            $table->time('daily_start_time')->nullable();
+            $table->time('daily_end_time')->nullable();
             $table->softDeletes();
 
             $table->foreign('role_id')->references('id')->on('roles')->cascadeOnUpdate();
