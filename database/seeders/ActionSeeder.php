@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Action;
-use GuzzleHttp\Promise\Create;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
+use Roshp\LaravelRakshak\Models\Action;
 
 class ActionSeeder extends Seeder
 {

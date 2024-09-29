@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Resources\Api\V1\Users\UserDetailResource;
 use App\Http\Resources\Api\V1\Users\UserListResource;
 use App\Models\User;
 use App\QueryFilters\UserFilter;
@@ -20,7 +21,7 @@ class UserController extends ApiController
     public function index(Request $request, UserFilter $filter)
     {
         try {
-            $users = $this->applyDynamicPagination(User::filter($filter), $request, false);
+            $users = $this->applyDynamicPagination(User::filter($filter), $request, true);
 
             if ($users->isEmpty()) {
                 return $this->notFoundResponse();
@@ -47,10 +48,11 @@ class UserController extends ApiController
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(User $user)
     {
         try {
-
+            $user->load(['designation', 'roles']);
+            return $this->dataResponse(UserDetailResource::make($user));
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

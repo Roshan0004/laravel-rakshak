@@ -53,12 +53,8 @@ class RoleAssignment {
     // Save the roles with the specified attributes
     public function save()
     {
+        info($this->roles);
         foreach ($this->roles as $role) {
-            // If valid_till is null, set as infinite
-            if (is_null($this->attributes['valid_till'])) {
-                $this->attributes['valid_till'] = now()->addCentury(); // a large time span
-            }
-
             // Attach the role with the specified attributes
             $this->model->roles()->attach($role->id, $this->attributes);
         }
@@ -68,9 +64,9 @@ class RoleAssignment {
     protected function prepareRoles($roles)
     {
         if (is_string($roles)) {
-            return collect([Role::where('slug', $roles)->firstOrFail()]);
+            return collect([Role::where('name', $roles)->firstOrFail()]);
         } elseif (is_array($roles)) {
-            return Role::whereIn('slug', $roles)->get();
+            return Role::whereIn('name', $roles)->get();
         } elseif ($roles instanceof Role) {
             return collect([$roles]);
         }

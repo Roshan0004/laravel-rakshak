@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Module;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
+use Roshp\LaravelRakshak\Models\Module;
 
 class ModuleSeeder extends Seeder
 {
