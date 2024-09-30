@@ -53,7 +53,6 @@ class RoleAssignment {
     // Save the roles with the specified attributes
     public function save()
     {
-        info($this->roles);
         foreach ($this->roles as $role) {
             // Attach the role with the specified attributes
             $this->model->roles()->attach($role->id, $this->attributes);
