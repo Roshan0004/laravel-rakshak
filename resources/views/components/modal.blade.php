@@ -1,4 +1,4 @@
-<div id="{{ $modalId }}" class="fixed inset-0 flex items-center justify-end z-50 hidden" aria-hidden="true">
+<div id="{{ $modalId }}" class="fixed m-1 inset-0 flex items-center justify-end z-50 hidden" aria-hidden="true">
     <!-- Backdrop with no animation (constant opacity) -->
     <div class="fixed inset-0 bg-black opacity-50" onclick="closeModal('{{ $modalId }}')"></div>
 

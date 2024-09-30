@@ -51,7 +51,7 @@
     </div>
 
      <!-- Modal Component -->
-    @include('components.Modal', ['modalId' => 'userModal', 'title' => 'User Details'])
+    @include('components.modal', ['modalId' => 'userModal', 'title' => 'User Details'])
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
