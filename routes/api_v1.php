@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActionController;
+use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\DesignationController;
 use App\Http\Controllers\Api\V1\ModuleController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -19,8 +20,13 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::apiResource('actions', ActionController::class)->only(['index', 'show']);
-Route::apiResource('modules', ModuleController::class)->only(['index', 'show']);
-Route::apiResource('roles', RoleController::class)->only(['index', 'show']);
-Route::apiResource('designations', DesignationController::class)->only(['index', 'show']);
-Route::apiResource('users', UserController::class)->only(['index', 'show']);
+Route::post('login', [AuthController::class, 'login']);
+Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
+Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
+    Route::apiResource('actions', ActionController::class)->only(['index', 'show']);
+    Route::apiResource('modules', ModuleController::class)->only(['index', 'show']);
+    Route::apiResource('roles', RoleController::class)->only(['index', 'show']);
+    Route::apiResource('designations', DesignationController::class)->only(['index', 'show']);
+    Route::apiResource('users', UserController::class)->only(['index', 'show']);
+});

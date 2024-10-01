@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Roshp\LaravelRakshak\Models\Role;
 
 class RoleAssignment {
-     protected $model;
+    protected $model;
     protected $roles;
     protected $attributes = [
         'valid_from' => null,
