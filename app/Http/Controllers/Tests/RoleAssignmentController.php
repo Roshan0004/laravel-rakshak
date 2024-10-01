@@ -48,48 +48,24 @@ class RoleAssignmentController extends ApiController
                 if ($applySameTimeConstraints) {
                     // Apply the same time constraints to all roles for the user
                     /** @var User $user */
-                    $assignRole = $user->assignRole($roles);
-                    if ($validFrom) {
-                        $assignRole->validFrom($validFrom);
-                    }
-
-                    if ($validTill) {
-                        $assignRole->validTill($validTill);
-                    }
-
-                    if ($dailyStartTime) {
-                        $assignRole->dailyStartTime($dailyStartTime);
-                    }
-
-                    if ($dailyEndTime) {
-                        $assignRole->dailyEndTime($dailyEndTime);
-                    }
-
-                    $assignRole->save();
+                    $user->assignRole($roles)
+                        ->validFrom($validFrom)
+                        ->validTill($validTill)
+                        ->dailyStartTime($dailyStartTime)
+                        ->dailyEndTime($dailyEndTime)
+                        ->save();
                 } else {
                     // Apply individual time constraints per role
                     foreach ($roles as $index => $role) {
                         $constraints = $roleTimeConstraints[$index] ?? [];
 
                         /** @var User $user */
-                        $assignRole = $user->assignRole($role);
-                        if (array_key_exists('valid_from', $constraints)) {
-                            $assignRole->validFrom($constraints['valid_from']);
-                        }
-
-                        if (array_key_exists('valid_till', $constraints)) {
-                            $assignRole->validTill($constraints['valid_till']);
-                        }
-
-                        if (array_key_exists('daily_start_time', $constraints)) {
-                            $assignRole->dailyStartTime($constraints['daily_start_time']);
-                        }
-
-                        if (array_key_exists('daily_end_time', $constraints)) {
-                            $assignRole->dailyEndTime($constraints['daily_end_time']);
-                        }
-
-                        $assignRole->save();
+                        $user->assignRole($role)
+                            ->validFrom($constraints['valid_from'] ?? null)
+                            ->validTill($constraints['valid_till'] ?? null)
+                            ->dailyStartTime($constraints['daily_start_time'] ?? null)
+                            ->dailyEndTime($constraints['daily_end_time'] ?? null)
+                            ->save();
                     }
                 }
             }

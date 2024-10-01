@@ -25,28 +25,28 @@ class RoleAssignment {
     // Set valid_from attribute
     public function validFrom($date)
     {
-        $this->attributes['valid_from'] = $date ?? now();
+        $this->attributes['valid_from'] = $date ?? null;
         return $this;
     }
 
     // Set valid_till attribute
     public function validTill($date)
     {
-        $this->attributes['valid_till'] = $date;
+        $this->attributes['valid_till'] = $date ?? null;
         return $this;
     }
 
     // Set daily_start_time attribute
     public function dailyStartTime($time)
     {
-        $this->attributes['daily_start_time'] = $time ?? '00:00:00'; // default to full day if null
+        $this->attributes['daily_start_time'] = $time ?? null;
         return $this;
     }
 
     // Set daily_end_time attribute
     public function dailyEndTime($time)
     {
-        $this->attributes['daily_end_time'] = $time ?? '23:59:59'; // default to full day if null
+        $this->attributes['daily_end_time'] = $time ?? null;
         return $this;
     }
 
