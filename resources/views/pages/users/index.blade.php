@@ -103,11 +103,11 @@
                                 : 'bg-white bg-opacity-5 hover:bg-opacity-15'; // Darker background for odd rows
                             
                             let row = `
-                                <tr class="${rowClass} rounded-lg my-4 shadow-lg">
-                                    <td class="px-4 py-2 text-white">${user.id}</td>
+                                <tr class="${rowClass} my-4 shadow-lg">
+                                    <td class="rounded-l-lg px-4 py-2 text-white">${user.id}</td>
                                     <td class="px-4 py-2 text-white">${user.name}</td>
                                     <td class="px-4 py-2 text-white">${user.email}</td>
-                                    <td class="px-4 py-2">
+                                    <td class="rounded-r-lg px-4 py-2">
                                         <a href="javascript:void(0);" onclick="viewUserDetails(${user.id})" class="relative text-pink-200 font-bold transition duration-150 ease-in-out group">
                                             View
                                             <span class="absolute left-0 bottom-0 h-0.5 w-full bg-pink-300 transition-all duration-200 ease-in-out transform scale-x-0 group-hover:scale-x-100"></span>
