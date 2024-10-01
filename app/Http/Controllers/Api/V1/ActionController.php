@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
 use App\Http\Resources\Api\V1\Actions\ActionListResource;
-use App\Models\Action;
 use App\QueryFilters\ActionFilter;
 use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
+use Roshp\LaravelRakshak\Models\Action;
 
 class ActionController extends ApiController
 {

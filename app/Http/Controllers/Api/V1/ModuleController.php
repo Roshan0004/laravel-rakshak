@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
 use App\Http\Resources\Api\V1\Modules\ModuleListResource;
-use App\Models\Module;
 use App\QueryFilters\ModuleFilter;
 use App\Traits\Paginatable;
 use Exception;
 use Illuminate\Http\Request;
+use Roshp\LaravelRakshak\Models\Module;
 
 class ModuleController extends ApiController
 {

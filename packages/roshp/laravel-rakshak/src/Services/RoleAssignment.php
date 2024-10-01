@@ -54,8 +54,16 @@ class RoleAssignment {
     public function save()
     {
         foreach ($this->roles as $role) {
-            // Attach the role with the specified attributes
-            $this->model->roles()->attach($role->id, $this->attributes);
+            // Check if the role is already assigned to the model
+            $existingRole = $this->model->roles()->where('role_id', $role->id)->first();
+
+            if ($existingRole) {
+                // If the role is already assigned, update the pivot attributes
+                $this->model->roles()->updateExistingPivot($role->id, $this->attributes);
+            } else {
+                // If the role is not assigned, attach the role with the specified attributes
+                $this->model->roles()->attach($role->id, $this->attributes);
+            }
         }
     }
 

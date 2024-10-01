@@ -22,7 +22,6 @@ return new class extends Migration
             $table->time('daily_start_time')->nullable();
             $table->time('daily_end_time')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

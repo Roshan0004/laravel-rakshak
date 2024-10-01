@@ -20,7 +20,6 @@ return new class extends Migration
             $table->time('daily_start_time')->nullable();
             $table->time('daily_end_time')->nullable();
             $table->timestamps();
-            $table->softDeletes();
 
             $table->foreign('role_id')->references('id')->on('roles')->cascadeOnUpdate();
         });
