@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('action_id')->nullable();
             $table->string('name')->nullable();
             $table->dateTime('valid_from')->nullable();
-            $table->dateTime('valid_until')->nullable();
+            $table->dateTime('valid_till')->nullable();
             $table->time('daily_start_time')->nullable();
             $table->time('daily_end_time')->nullable();
             $table->timestamps();

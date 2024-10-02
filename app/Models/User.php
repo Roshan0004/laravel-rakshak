@@ -9,11 +9,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Kblais\QueryFilter\Filterable;
 use Laravel\Sanctum\HasApiTokens;
+use Roshp\LaravelRakshak\Traits\HasPermissions;
 use Roshp\LaravelRakshak\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Filterable, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, Filterable, Notifiable, HasRoles, HasPermissions;
 
     /**
      * The attributes that are mass assignable.

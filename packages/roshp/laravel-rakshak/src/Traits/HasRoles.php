@@ -35,6 +35,13 @@ trait HasRoles {
         $this->roles()->detach($roles->pluck('id')->toArray());
     }
 
+    // Remove all roles from the model
+    public function removeAllRoles()
+    {
+        // Detach all roles from the model
+        $this->roles()->detach();
+    }
+
     // Check if the model has a specific role
     public function hasRole($roles)
     {
