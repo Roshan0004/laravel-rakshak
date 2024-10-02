@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tests;
 
 use App\Http\Controllers\ApiController;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -26,7 +27,19 @@ class PermissionAssignmentController extends ApiController
     public function store(Request $request)
     {
         try {
+            /** @var User $user */
+            $user = User::find(1);
 
+            // $user->assignPermission(['User:List,View,Add', 'Designation:List,Add', 'Role'])
+            // ->validFrom('2024-10-02')
+            // ->validTill('2024-10-31')
+            // ->dailyStartTime('06:00')
+            // ->dailyEndTime('22:00')
+            // ->save();
+
+            dd($user->hasAllPermissions('Role', 'User:List'));
+
+            return $this->successResponse("Assigned successfully");
         } catch (Exception $e) {
             return $this->internalErrorResponse($e);
         }

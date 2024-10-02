@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\DesignationController;
 use App\Http\Controllers\Api\V1\ModuleController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Tests\PermissionAssignmentController;
 use App\Http\Controllers\Tests\RoleAssignmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,10 @@ Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
     Route::apiResource('users', UserController::class)->only(['index', 'show']);
 
     Route::controller(RoleAssignmentController::class)->prefix('role-assignments')->group(function () {
+        Route::post('/', 'store');
+    });
+
+    Route::controller(PermissionAssignmentController::class)->prefix('permission-assignments')->group(function () {
         Route::post('/', 'store');
     });
 });
