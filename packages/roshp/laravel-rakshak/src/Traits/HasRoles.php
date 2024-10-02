@@ -18,7 +18,7 @@ trait HasRoles {
         /** @var \Illuminate\Database\Eloquent\Model $this */
         return $this->morphToMany(Role::class, 'model', 'model_has_roles', 'model_id', 'role_id')
             ->using(ModelHasRole::class)
-            ->withPivot(['valid_from', 'valid_till', 'daily_start_time', 'daily_end_time', 'deleted_at'])
+            ->withPivot(['valid_from', 'valid_till', 'daily_start_time', 'daily_end_time'])
             ->withTimestamps();
     }
 

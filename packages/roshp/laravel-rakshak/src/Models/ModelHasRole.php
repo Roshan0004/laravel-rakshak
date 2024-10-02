@@ -3,7 +3,6 @@
 namespace Roshp\LaravelRakshak\Models;
 
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ModelHasRole extends MorphPivot
 {
