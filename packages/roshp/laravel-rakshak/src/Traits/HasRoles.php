@@ -22,7 +22,7 @@ trait HasRoles {
             ->withTimestamps();
     }
 
-     // Assign roles with chaining and flexibility
+    // Assign roles with chaining and flexibility
     public function assignRole($roles)
     {
         return new RoleAssignment($this, $roles);
@@ -61,7 +61,7 @@ trait HasRoles {
                 $query->whereNull('daily_end_time')
                     ->orWhere('daily_end_time', '>=', $now->format('H:i:s'));
             })
-            ->whereIn('slug', $roles->pluck('slug')->toArray())
+            ->whereIn('roles.id', $roles->pluck('id')->toArray())
             ->exists();
     }
 

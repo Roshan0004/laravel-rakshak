@@ -11,7 +11,7 @@ trait APIResponse {
 
     protected $statusCode = 200;
 
-    public function createdResponse($message = 'Record created successfully!', $data = [], $headers)
+    public function createdResponse($message = 'Record created successfully!', $data = [], $headers = [])
     {
         $responseData = [
             'code' => 201,
