@@ -67,6 +67,33 @@ class RoleAssignment {
         }
     }
 
+    // Sync the roles: Add, update, and remove as necessary
+    public function sync()
+    {
+        // Get the current role IDs assigned to the model
+        $currentRoleIds = $this->model->roles()->pluck('role_id')->toArray();
+        $newRoleIds = $this->roles->pluck('id')->toArray();
+
+        // Determine which roles should be removed (assigned but not incoming)
+        $rolesToRemove = array_diff($currentRoleIds, $newRoleIds);
+        if (!empty($rolesToRemove)) {
+            $this->model->roles()->detach($rolesToRemove);
+        }
+
+        // Now save the incoming roles (either add new or update existing)
+        foreach ($this->roles as $role) {
+            $existingRole = $this->model->roles()->where('role_id', $role->id)->first();
+
+            if ($existingRole) {
+                // Update existing role with the new attributes
+                $this->model->roles()->updateExistingPivot($role->id, $this->attributes);
+            } else {
+                // Attach new role with the specified attributes
+                $this->model->roles()->attach($role->id, $this->attributes);
+            }
+        }
+    }
+
     // Helper method to prepare roles (for string, array, model, or collection)
     protected function prepareRoles($roles)
     {

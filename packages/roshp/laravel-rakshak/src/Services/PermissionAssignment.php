@@ -92,6 +92,69 @@ class PermissionAssignment {
         }
     }
 
+    // Sync method: add, update, and remove as necessary
+    public function sync()
+    {
+        // Extract unique module and action IDs for the incoming permissions
+        $moduleIds = $this->permissions->pluck('module.id')->unique();
+        $actionIds = $this->permissions->pluck('action.id')->unique()->filter();
+
+        // Fetch the current permissions assigned to the model
+        $existingPermissions = $this->model->permissions()
+            ->whereIn('module_id', $moduleIds)
+            ->where(function ($query) use ($actionIds) {
+                $query->whereIn('action_id', $actionIds)
+                    ->orWhereNull('action_id');
+            })
+            ->get()
+            ->keyBy(function ($permission) {
+                return $permission->module_id . ($permission->action_id ? '|' . $permission->action_id : ''); 
+            });
+
+        // Extract the unique keys from the incoming permissions
+        $incomingKeys = $this->permissions->map(function ($permission) {
+            $moduleId = $permission->module->id;
+            $actionId = $permission->action ? $permission->action->id : null;
+            return $moduleId . ($actionId !== null ? '|' . $actionId : '');
+        });
+
+        // Find permissions to detach (currently assigned but not in incoming)
+        $permissionsToDetach = $existingPermissions->keys()->diff($incomingKeys);
+
+        if ($permissionsToDetach->isNotEmpty()) {
+            foreach ($permissionsToDetach as $key) {
+                [$moduleId, $actionId] = explode('|', $key) + [null, null];
+                $this->model->permissions()
+                    ->where('module_id', $moduleId)
+                    ->when($actionId, function ($query) use ($actionId) {
+                        $query->where('action_id', $actionId);
+                    }, function ($query) {
+                        $query->whereNull('action_id');
+                    })
+                    ->delete();
+            }
+        }
+
+        // Now handle the creation and updating of incoming permissions
+        foreach ($this->permissions as $permission) {
+            $moduleId = $permission->module->id;
+            $actionId = $permission->action ? $permission->action->id : null;
+
+            $uniqueKey = $moduleId . ($actionId !== null ? '|' . $actionId : '');
+
+            if (isset($existingPermissions[$uniqueKey])) {
+                // Update the existing permission
+                $existingPermissions[$uniqueKey]->update($this->attributes);
+            } else {
+                // Create a new permission
+                $this->model->permissions()->create(array_merge([
+                    'module_id' => $moduleId,
+                    'action_id' => $actionId,
+                ], $this->attributes));
+            }
+        }
+    }
+
     // Helper method to prepare permissions (for string, array, model, or collection)
     protected function preparePermissions($permissions)
     {
