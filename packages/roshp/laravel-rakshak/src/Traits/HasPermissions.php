@@ -141,6 +141,24 @@ trait HasPermissions {
         return $matchingPermissions->count() === $permissions->count();
     }
 
+    // Check if the user has permission through roles and designation
+    public function hasPermissionThroughHierarchy($permissions)
+    {
+        return false;
+    }
+
+    // Check permissions using a custom hierarchy
+    public function hasPermissionUsingHierarchy($permissions, $customHierarchy = null)
+    {
+        return false;
+    }
+    
+    // Check permissions across specified related models
+    public function hasPermissionAcross($relations, $permissions)
+    {
+        return false;
+    }
+
     // Helper method to prepare permissions (for string, array, model, or collection)
     protected function preparePermissions($permissions)
     {
