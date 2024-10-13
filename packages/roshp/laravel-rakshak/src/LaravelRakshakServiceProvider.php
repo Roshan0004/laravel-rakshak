@@ -43,6 +43,7 @@ class LaravelRakshakServiceProvider extends ServiceProvider
                 \Roshp\LaravelRakshak\Console\ManageRoleCommand::class,
                 \Roshp\LaravelRakshak\Console\ManageActionCommand::class,
                 \Roshp\LaravelRakshak\Console\ManageModuleCommand::class,
+                \Roshp\LaravelRakshak\Console\ListRakshakItemsCommand::class,
             ]);
         }
     }
