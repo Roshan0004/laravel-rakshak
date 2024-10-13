@@ -76,7 +76,7 @@ trait HasRoles {
     protected function prepareRoles($roles)
     {
         if (is_string($roles)) {
-            return collect([Role::where('name', $roles)->firstOrFail()]);
+            return collect([Role::where('name', $roles)->first()]);
         } elseif (is_array($roles)) {
             return Role::whereIn('name', $roles)->get();
         } elseif ($roles instanceof Role) {

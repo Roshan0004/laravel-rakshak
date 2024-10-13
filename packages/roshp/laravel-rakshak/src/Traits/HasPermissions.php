@@ -86,46 +86,29 @@ trait HasPermissions {
         // Prepare the permissions
         $permissions = $this->preparePermissions($permissions);
 
-        $query = $this->permissions();
-            
-        $query->where(function ($query) use ($permissions, $now) {
-            foreach ($permissions as $permission){
-                $module = $permission->module;
-                $action = $permission->action;
+        // Eager load the model's permissions once
+        $userPermissions = $this->permissions()->get();
 
-                $query->orWhere(function ($query) use ($module, $action, $now) {
-                    $query->where('module_id', $module->id);
-                    
-                    if ($action) {
-                        $query->where('action_id', $action->id);
-                    }
-                });
+        // Filter permissions based on module, action, and time constraints
+        foreach ($permissions as $permission) {
+            $module = $permission->module;
+            $action = $permission->action;
 
-            }
-        });
-            
-        // Apply time constraints
-        $query->where(function ($timeQuery) use ($now) {
-            $timeQuery->where(function ($query) use ($now) {
-                $query->whereNull('valid_from')
-                    ->orWhere('valid_from', '<=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('valid_till')
-                    ->orWhere('valid_till', '>=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('daily_start_time')
-                    ->orWhere('daily_start_time', '<=', $now->format('H:i:s'));
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('daily_end_time')
-                    ->orWhere('daily_end_time', '>=', $now->format('H:i:s'));
+            $hasPermission = $userPermissions->contains(function ($userPermission) use ($module, $action, $now) {
+                return $userPermission->module_id === $module->id
+                    && (!$action || $userPermission->action_id === $action->id)
+                    && ($userPermission->valid_from === null || $userPermission->valid_from <= $now)
+                    && ($userPermission->valid_till === null || $userPermission->valid_till >= $now)
+                    && ($userPermission->daily_start_time === null || $userPermission->daily_start_time <= $now->format('H:i:s'))
+                    && ($userPermission->daily_end_time === null || $userPermission->daily_end_time >= $now->format('H:i:s'));
             });
-        });
 
-        // Return whether any of the permissions exist
-        return $query->exists();
+            if ($hasPermission) {
+                return true; // If any permission matches, return true
+            }
+        }
+
+        return false; // No matching permission found
     }
 
     // Check if the model has all of the specified permissions
@@ -136,57 +119,26 @@ trait HasPermissions {
         // Prepare the permissions
         $permissions = $this->preparePermissions($permissions);
 
-        // Get required permission count.
-        $permissionCount = $permissions->count();
+        // Eager load the model's permissions once
+        $userPermissions = $this->permissions()->get();
 
-        // Start building the query
-        $query = $this->permissions();
+        // Filter and count permissions based on module, action, and time constraints
+        $matchingPermissions = $permissions->filter(function ($permission) use ($userPermissions, $now) {
+            $module = $permission->module;
+            $action = $permission->action;
 
-        $query->where(function ($query) use ($permissions) {
-            foreach ($permissions as $permission) {
-                $query->orWhere(function ($query) use ($permission) {
-                    $module = $permission->module;
-                    $action = $permission->action;
-
-                    // Add a condition for each permission
-                    $query->where(function ($query) use ($module, $action) {
-                        $query->where('module_id', $module->id);
-                        
-                        if ($action) {
-                            $query->where('action_id', $action->id);
-                        } else {
-                            // If action is null, we want to check that the permission is for the module without any specific action
-                            $query->whereNull('action_id');
-                        }
-                    });
-                });
-            }
-        });
-
-        // Apply time constraints
-        $query->where(function ($timeQuery) use ($now) {
-            $timeQuery->where(function ($query) use ($now) {
-                $query->whereNull('valid_from')
-                    ->orWhere('valid_from', '<=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('valid_till')
-                    ->orWhere('valid_till', '>=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('daily_start_time')
-                    ->orWhere('daily_start_time', '<=', $now->format('H:i:s'));
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('daily_end_time')
-                    ->orWhere('daily_end_time', '>=', $now->format('H:i:s'));
+            return $userPermissions->contains(function ($userPermission) use ($module, $action, $now) {
+                return $userPermission->module_id === $module->id
+                    && (!$action || $userPermission->action_id === $action->id)
+                    && ($userPermission->valid_from === null || $userPermission->valid_from <= $now)
+                    && ($userPermission->valid_till === null || $userPermission->valid_till >= $now)
+                    && ($userPermission->daily_start_time === null || $userPermission->daily_start_time <= $now->format('H:i:s'))
+                    && ($userPermission->daily_end_time === null || $userPermission->daily_end_time >= $now->format('H:i:s'));
             });
         });
 
-        $userPermissionCount = $query->count();
-
-        // Return whether all permissions exist
-        return $userPermissionCount === $permissionCount;
+        // Return whether all permissions match
+        return $matchingPermissions->count() === $permissions->count();
     }
 
     // Helper method to prepare permissions (for string, array, model, or collection)
