@@ -2,6 +2,7 @@
 
 namespace Roshp\LaravelRakshak\Traits;
 
+use Illuminate\Support\Facades\Cache;
 use Roshp\LaravelRakshak\Models\Action;
 use Roshp\LaravelRakshak\Models\Module;
 use Roshp\LaravelRakshak\Models\Permission;
@@ -11,6 +12,11 @@ trait HasPermissions {
 
     /**
      * A model can have multiple permissions.
+     *
+     * This method defines a polymorphic relationship to the `Permission` model,
+     * meaning any model can have multiple permissions assigned to it.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
     public function permissions()
     {
@@ -18,13 +24,32 @@ trait HasPermissions {
         return $this->morphMany(Permission::class, 'model');
     }
 
-    // Assign permissions with chaining and flexibility
+    /**
+     * Assign permissions with chaining and flexibility.
+     *
+     * This method provides a way to assign multiple permissions to the model 
+     * in a flexible and chainable manner using the `PermissionAssignment` helper.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return PermissionAssignment
+     */
     public function assignPermission($permissions)
     {
         return new PermissionAssignment($this, $permissions);
     }
 
-    // Remove permissions
+    /**
+     * Remove specific permissions from the model.
+     *
+     * This method removes one or more permissions from the model. It handles 
+     * both cases where the permission is defined by a module or a module-action pair.
+     * 
+     * - If a permission includes an action, it removes the specific module-action pair.
+     * - If no action is provided, it removes all actions for the given module.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return void
+     */
     public function removePermission($permissions)
     {
         // Prepare the permissions, ensuring they are formatted correctly
@@ -71,92 +96,143 @@ trait HasPermissions {
         }
     }
 
-    // Remove all permissions from the model
+    /**
+     * Remove all permissions from the model.
+     *
+     * This method deletes all permissions associated with the model.
+     *
+     * @return void
+     */
     public function removeAllPermissions()
     {
         // Delete all permissions related to the model
         $this->permissions()->delete();
     }
 
-    // Check if the model has a specific permission
+    /**
+     * Check if the model has a specific permission.
+     *
+     * This method checks if the model has any of the specified permissions.
+     * It uses caching to improve performance when checking frequently.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return bool
+     */
     public function hasPermission($permissions)
     {
-        $now = now(); // Get the current datetime
-
-        // Prepare the permissions
+        // Prepare permissions
         $permissions = $this->preparePermissions($permissions);
 
-        // Eager load the model's permissions once
-        $userPermissions = $this->permissions()->get();
-
-        // Filter permissions based on module, action, and time constraints
-        foreach ($permissions as $permission) {
-            $module = $permission->module;
-            $action = $permission->action;
-
-            $hasPermission = $userPermissions->contains(function ($userPermission) use ($module, $action, $now) {
-                return $userPermission->module_id === $module->id
-                    && (!$action || $userPermission->action_id === $action->id)
-                    && ($userPermission->valid_from === null || $userPermission->valid_from <= $now)
-                    && ($userPermission->valid_till === null || $userPermission->valid_till >= $now)
-                    && ($userPermission->daily_start_time === null || $userPermission->daily_start_time <= $now->format('H:i:s'))
-                    && ($userPermission->daily_end_time === null || $userPermission->daily_end_time >= $now->format('H:i:s'));
-            });
-
-            if ($hasPermission) {
-                return true; // If any permission matches, return true
-            }
-        }
-
-        return false; // No matching permission found
+        // Check permissions with caching, and return whether any match
+        return $this->checkPermissions($permissions, false);
     }
 
-    // Check if the model has all of the specified permissions
+    /**
+     * Check if the model has all of the specified permissions.
+     *
+     * This method checks if the model has **all** of the specified permissions.
+     * It uses caching to improve performance when checking frequently.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return bool
+     */
     public function hasAllPermissions($permissions)
     {
-        $now = now(); // Get the current datetime
-
-        // Prepare the permissions
+        // Prepare permissions
         $permissions = $this->preparePermissions($permissions);
 
-        // Eager load the model's permissions once
-        $userPermissions = $this->permissions()->get();
-
-        // Filter and count permissions based on module, action, and time constraints
-        $matchingPermissions = $permissions->filter(function ($permission) use ($userPermissions, $now) {
-            $module = $permission->module;
-            $action = $permission->action;
-
-            return $userPermissions->contains(function ($userPermission) use ($module, $action, $now) {
-                return $userPermission->module_id === $module->id
-                    && (!$action || $userPermission->action_id === $action->id)
-                    && ($userPermission->valid_from === null || $userPermission->valid_from <= $now)
-                    && ($userPermission->valid_till === null || $userPermission->valid_till >= $now)
-                    && ($userPermission->daily_start_time === null || $userPermission->daily_start_time <= $now->format('H:i:s'))
-                    && ($userPermission->daily_end_time === null || $userPermission->daily_end_time >= $now->format('H:i:s'));
-            });
-        });
-
-        // Return whether all permissions match
-        return $matchingPermissions->count() === $permissions->count();
+        // Check permissions with caching, and return whether all match
+        return $this->checkPermissions($permissions, true);
     }
 
-    // Check if the user has permission through roles and designation
+    /**
+     * Check if the user has permission through roles and designation.
+     *
+     * This method is a placeholder for future logic to check permissions through
+     * the user's roles or job designation, currently returning false.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return bool
+     */
     public function hasPermissionThroughHierarchy($permissions)
     {
         return false;
     }
 
-    // Check permissions using a custom hierarchy
+    /**
+     * Check permissions using a custom hierarchy.
+     *
+     * This method allows checking permissions through a custom hierarchy provided
+     * as an optional argument. This is a placeholder method that currently returns false.
+     *
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @param mixed|null $customHierarchy
+     * @return bool
+     */
     public function hasPermissionUsingHierarchy($permissions, $customHierarchy = null)
     {
         return false;
     }
-    
-    // Check permissions across specified related models
+
+    /**
+     * Check permissions across specified related models.
+     *
+     * This method is a placeholder for logic to check permissions across different
+     * related models, such as roles or groups, and currently returns false.
+     *
+     * @param array|string $relations
+     * @param array|\Illuminate\Support\Collection $permissions
+     * @return bool
+     */
     public function hasPermissionAcross($relations, $permissions)
     {
         return false;
+    }
+
+    // Refactored method to handle permission checking with caching
+    protected function checkPermissions($permissions, $matchAll = false)
+    {
+        $now = now(); // Get the current datetime
+
+        // Generate a unique cache key for the permission check
+        $cacheKey = $this->generateCacheKey($matchAll ? 'hasAllPermissions' : 'hasPermission', $permissions);
+
+        // Retrieve cached result or perform the check if not cached
+        return Cache::remember($cacheKey, now()->addMinutes(30), function () use ($permissions, $now, $matchAll) {
+            // Eager load the model's permissions once
+            $modelPermissions = $this->permissions()->get();
+
+            // Filter and count permissions based on module, action, and time constraints
+            $matchingPermissions = $permissions->filter(function ($permission) use ($modelPermissions, $now) {
+                $module = $permission->module;
+                $action = $permission->action;
+
+                // Check if user has the required permission
+                return $modelPermissions->contains(function ($userPermission) use ($module, $action, $now) {
+                    return $userPermission->module_id === $module->id
+                        && (!$action || $userPermission->action_id === $action->id)
+                        && ($userPermission->valid_from === null || $userPermission->valid_from <= $now)
+                        && ($userPermission->valid_till === null || $userPermission->valid_till >= $now)
+                        && ($userPermission->daily_start_time === null || $userPermission->daily_start_time <= $now->format('H:i:s'))
+                        && ($userPermission->daily_end_time === null || $userPermission->daily_end_time >= $now->format('H:i:s'));
+                });
+            });
+
+            // If matchAll is true, check if all permissions match, otherwise check if at least one matches
+            return $matchAll ? $matchingPermissions->count() === $permissions->count() : $matchingPermissions->isNotEmpty();
+        });
+    }
+
+    // Helper method to generate a unique cache key based on user and permissions
+    protected function generateCacheKey($methodName, $permissions)
+    {
+        // Convert permissions to a unique string
+        $permissionsString = $permissions->map(function ($permission) {
+            return $permission->module->name . ':' . ($permission->action ? $permission->action->name : 'all');
+        })->implode('|');
+
+        // Generate a unique cache key for the user and method
+        return strtolower(class_basename($this)) . '_' . $this->id . '_' . $methodName . '_' . md5($permissionsString);
     }
 
     // Helper method to prepare permissions (for string, array, model, or collection)
